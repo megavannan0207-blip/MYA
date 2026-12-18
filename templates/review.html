@@ -1,0 +1,24 @@
+{# REVIEW - rep ticks who submitted; staff view only. Green = submitted, Red = not submitted #}
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>{{ a.subject }} - A{{ a.number }}: {{ a.title }}</h3><p>Due: {{ a.due_date }}</p>
+<div class="row" id="rsum"></div>
+<form method="post">
+{% if can_edit %}<div class="row"><button type="button" onclick="all_(true)">Select all</button><button type="button" class="light" onclick="all_(false)">Clear all</button></div>{% else %}<small>View only. Only representatives can edit.</small>{% endif %}
+<table><tr><th>Roll No</th><th>Name</th><th>Status</th></tr>
+{% for s in students %}{% set ok = done.get(s.username) %}<tr data-r class="{{ 'yes' if ok else 'no' }}"><td>{{ s.username }}</td>
+<td class="nm"><span class="tag">{{ s.name }}</span></td>
+<td><span class="badge">{{ 'Submitted' if ok else 'Not submitted' }}</span>{% if can_edit %}<input type="checkbox" name="s_{{ s.username }}" {{ 'checked' if ok }}>{% endif %}</td></tr>{% endfor %}</table>
+{% if can_edit %}<br><button>Save</button> {% endif %}<a class="btn light" href="/assignments">Back</a></form></div>
+<script>
+function paint(){
+  let y=0,n=0;
+  document.querySelectorAll('tr[data-r]').forEach(tr=>{
+    const c=tr.querySelector('input[type=checkbox]'), ok=c?c.checked:tr.classList.contains('yes');
+    tr.classList.toggle('yes',ok); tr.classList.toggle('no',!ok);
+    tr.querySelector('.badge').textContent=ok?'Submitted':'Not submitted'; ok?y++:n++;
+  });
+  document.getElementById('rsum').innerHTML='<span class="chip g">Submitted <b>'+y+'</b></span><span class="chip r">Not submitted <b>'+n+'</b></span>';
+}
+function all_(v){document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=v);paint()}
+document.addEventListener('change',paint); paint();
+</script>{% endblock %}

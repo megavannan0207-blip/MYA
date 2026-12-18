@@ -1,0 +1,10 @@
+{# LEAVE MANAGEMENT - students apply, staff approve/reject #}
+{% extends "base.html" %}{% block body %}
+{% if session.role=='student' %}<div class="card"><h3>Apply for Leave</h3>
+<form method="post" class="row"><label>From <input type="date" name="from" required></label><label>To <input type="date" name="to" required></label>
+<input name="reason" placeholder="Reason" required style="flex:1"><button>Apply</button></form></div>{% endif %}
+<div class="card"><h3>Leave Requests</h3><table><tr><th>Roll No</th><th>From</th><th>To</th><th>Reason</th><th>Status</th>{% if session.role!='student' %}<th>Action</th>{% endif %}</tr>
+{% for r in rows %}<tr><td>{{ r.username }}</td><td>{{ r.from_date }}</td><td>{{ r.to_date }}</td><td>{{ r.reason }}</td>
+<td>{{ r.status }}{% if r.decided_by %} <small>({{ r.decided_by }})</small>{% endif %}</td>
+{% if session.role!='student' %}<td>{% if r.status=='Pending' %}<form method="post" class="row"><input type="hidden" name="id" value="{{ r.id }}">
+<button name="decision" value="Approved">Approve</button><button class="light" name="decision" value="Rejected">Reject</button></form>{% endif %}</td>{% endif %}</tr>{% endfor %}</table></div>{% endblock %}

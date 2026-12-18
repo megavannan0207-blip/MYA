@@ -1,0 +1,11 @@
+{# TIMETABLE - everyone views, staff/admin edit. 7 periods; BREAK after period 2, LUNCH after period 5 #}
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>Weekly Timetable</h3>
+<form method="post"><div class="table-wrap"><table class="tt">
+<tr><th>Day</th><th>Period 1</th><th>Period 2</th><th class="brk-h">Break</th><th>Period 3</th><th>Period 4</th><th>Period 5</th><th class="brk-h">Lunch</th><th>Period 6</th><th>Period 7</th></tr>
+{% macro cell(d, p) %}<td>{% if can_edit %}<input name="{{ d }}{{ p }}" value="{{ tt.get(d ~ p, '') }}" aria-label="{{ d }} period {{ p }}">{% else %}{{ tt.get(d ~ p) or '' }}{% endif %}</td>{% endmacro %}
+{% for d in days %}<tr class="{{ 'today' if d==today }}"><td class="dy">{{ d|upper }}</td>
+{{ cell(d,1) }}{{ cell(d,2) }}{% if loop.first %}<td class="brk" rowspan="{{ days|length }}"><span>BREAK</span></td>{% endif %}
+{{ cell(d,3) }}{{ cell(d,4) }}{{ cell(d,5) }}{% if loop.first %}<td class="brk" rowspan="{{ days|length }}"><span>LUNCH</span></td>{% endif %}
+{{ cell(d,6) }}{{ cell(d,7) }}</tr>{% endfor %}</table></div>
+{% if can_edit %}<br><button>Save Timetable</button>{% else %}<small>Today's row is highlighted.</small>{% endif %}</form></div>{% endblock %}

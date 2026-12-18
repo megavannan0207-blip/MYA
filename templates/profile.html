@@ -1,0 +1,6 @@
+{# PROFILE (view only) - student and staff see their own details #}
+{% extends "base.html" %}{% block body %}
+<div class="card"><div class="profile-head">Profile</div>
+<div class="profile-photo"><svg viewBox="0 0 200 216" aria-hidden="true"><rect width="200" height="216" fill="#eceef1"/><circle cx="100" cy="72" r="38" fill="#9aa1ad"/><path d="M30 190c4-42 32-62 70-62s66 20 70 62z" fill="#9aa1ad"/></svg><span>NO IMAGE AVAILABLE</span></div>
+<dl class="pf">{% for k,v in rows %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+{% if role=='student' %}<small>Profile details are managed by the admin. View only.</small>{% else %}<small>Profile details are managed by the admin.</small>{% endif %}</div>{% endblock %}

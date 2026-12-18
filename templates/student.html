@@ -1,0 +1,17 @@
+{# STUDENT DASHBOARD - read only, no edit forms #}
+{% extends "base.html" %}{% block body %}
+<div class="grid">
+<div class="card"><h3>Semester Attendance</h3><div class="big {{ 'low' if sem.pct<75 }}">{{ sem.pct }}%</div>
+<div class="bar"><div style="width:{{ sem.pct }}%"></div></div><small>{{ sem.present }} / {{ sem.total }} days ({{ start }} to {{ end }})</small></div>
+<div class="card"><h3>{{ month_name }}</h3><div class="big {{ 'low' if sel.pct<75 }}">{{ sel.pct }}%</div>
+<div class="bar"><div style="width:{{ sel.pct }}%"></div></div><small>{{ sel.present }} / {{ sel.total }} days</small></div>
+<div class="card"><h3>Today</h3><small>{{ today }}</small>
+{% if periods %}<table>{% for p in periods %}<tr><td>Period {{ p.period }}</td><td>{{ p.subject }}</td></tr>{% endfor %}</table>
+{% else %}<p>No class today.</p>{% endif %}</div></div>
+<div class="card" id="attendance"><div class="row"><a class="btn light" href="?m={{ prev }}">&laquo; Previous</a><b style="padding:8px">{{ month_name }}</b><a class="btn light" href="?m={{ next }}">Next &raquo;</a></div>
+<table class="cal"><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+{% for w in weeks %}<tr>{% for c in w %}{% if c %}<td class="{{ c.cls }}">{{ c.d }}</td>{% else %}<td></td>{% endif %}{% endfor %}</tr>{% endfor %}</table>
+<p class="legend"><span style="background:var(--green)"></span>Present<span style="background:var(--red)"></span>Absent<span style="background:var(--gray-200)"></span>Not marked / Sunday</p></div>
+<div class="card"><h3>Monthly Report (Semester)</h3><table><tr><th>Month</th><th>Present</th><th>Total</th><th>%</th><th></th></tr>
+{% for m in months %}<tr><td><a href="?m={{ m.key }}">{{ m.label }}</a></td><td>{{ m.present }}</td><td>{{ m.total }}</td><td class="{{ 'low' if m.pct<75 }}">{{ m.pct }}%</td><td style="width:30%"><div class="bar"><div style="width:{{ m.pct }}%"></div></div></td></tr>{% endfor %}</table>
+<small>Below 75% is shown in red.</small></div>{% endblock %}

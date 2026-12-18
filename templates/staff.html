@@ -1,0 +1,14 @@
+{# STAFF PAGE - only staff can mark/edit Present or Absent #}
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>Mark Attendance</h3>
+<form method="get" class="row"><input type="date" name="date" value="{{ date }}"><button class="light">Load date</button></form>
+<form method="post"><input type="hidden" name="date" value="{{ date }}">
+<div class="row"><button type="button" onclick="setAll('P')">All Present</button><button type="button" class="light" onclick="setAll('A')">All Absent</button></div>
+<div class="row" id="tally"></div>
+<div class="table-wrap"><table><tr><th>Roll No</th><th>Name</th><th>Present</th><th>Absent</th><th>Not marked</th><th>Assignments given</th></tr>
+{% for s in students %}{% set v = cur.get(s.username,'-') %}<tr><td>{{ s.username }}</td><td class="nm"><span class="tag">{{ s.name }}</span></td>
+<td><input type="radio" name="s_{{ s.username }}" value="P" {{ 'checked' if v=='P' }}></td>
+<td><input type="radio" name="s_{{ s.username }}" value="A" {{ 'checked' if v=='A' }}></td>
+<td><input type="radio" name="s_{{ s.username }}" value="-" {{ 'checked' if v=='-' }}></td>
+<td>{{ cnt.get(s.username,0) }} / {{ total_a }}</td></tr>{% endfor %}</table></div><br><button>Save Attendance</button></form></div>
+<script>function setAll(v){document.querySelectorAll('input[type=radio][value='+v+']').forEach(r=>r.checked=true)}</script>{% endblock %}

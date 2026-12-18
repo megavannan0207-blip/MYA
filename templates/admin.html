@@ -1,0 +1,38 @@
+{# ADMIN HOME - Students and Staff are separate tabs #}
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>Semester Dates</h3><form method="post" class="row"><input type="hidden" name="do" value="semester">
+<label>Start <input type="date" name="start" value="{{ start }}"></label><label>End <input type="date" name="end" value="{{ end }}"></label><button>Save</button></form></div>
+<div class="tabs" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><button type="button" class="tabbtn" data-t="students">Students <span class="chip">{{ students|length }}</span></button>
+<button type="button" class="tabbtn" data-t="staff">Staff <span class="chip">{{ staff|length }}</span></button>
+<button type="button" class="tabbtn" data-t="department">Department <span class="chip">{{ depts|length }}</span></button></div>
+
+<div class="tabpane" id="tab-students">
+<div class="card"><h3>Add Student</h3><form method="post" action="/admin#students" class="row"><input type="hidden" name="do" value="add_student">
+<input name="username" placeholder="Roll No (e.g. CSE24029)" required><input name="name" placeholder="Name" required>
+<input name="password" placeholder="4-digit password" pattern="[0-9]{4}" maxlength="4" required>
+<select name="dept" aria-label="Department"><option value="">Department</option>{% for d in depts %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select><button>Add</button></form></div>
+<div class="card"><h3>Students</h3><table><tr><th>Roll No</th><th>Name</th><th>Password</th><th>Rep</th><th></th></tr>
+{% for u in students %}<tr><form method="post" action="/admin#students"><input type="hidden" name="username" value="{{ u.username }}"><input type="hidden" name="role" value="student"><td>{{ u.username }}</td>
+<td><input name="name" value="{{ u.name }}"></td><td><input name="password" value="{{ u.password }}" pattern="[0-9]{4}" maxlength="4" style="width:90px"></td><td>{{ 'Yes' if u.is_rep else '' }}</td>
+<td><div class="row" style="margin:0"><button name="do" value="update">Update</button><a class="btn light" href="/admin/profile/{{ u.username }}">Profile</a><button name="do" value="delete" class="light" onclick="return confirm('Delete?')">Delete</button></div></td></form></tr>{% endfor %}</table></div></div>
+
+<div class="tabpane" id="tab-staff">
+<div class="card"><h3>Add Staff</h3><form method="post" action="/admin#staff" class="row"><input type="hidden" name="do" value="add_staff">
+<input name="username" placeholder="Staff ID" required><input name="name" placeholder="Name" required><input name="password" placeholder="Password" required><button>Add</button></form></div>
+<div class="card"><h3>Staff</h3><table><tr><th>ID</th><th>Name</th><th>Password</th><th></th></tr>
+{% for u in staff %}<tr><form method="post" action="/admin#staff"><input type="hidden" name="username" value="{{ u.username }}"><input type="hidden" name="role" value="staff"><td>{{ u.username }}</td>
+<td><input name="name" value="{{ u.name }}"></td><td><input name="password" value="{{ u.password }}"></td>
+<td><div class="row" style="margin:0"><button name="do" value="update">Update</button><a class="btn light" href="/admin/profile/{{ u.username }}">Profile</a><button name="do" value="delete" class="light" onclick="return confirm('Delete?')">Delete</button></div></td></form></tr>{% endfor %}</table></div></div>
+<div class="tabpane" id="tab-department">
+<div class="card"><h3>Add Department</h3><form method="post" action="/admin#department" class="row"><input type="hidden" name="do" value="add_dept">
+<input name="name" placeholder="Department name (e.g. AIML)" required><button>Add</button></form></div>
+<div class="card"><h3>Departments</h3><table><tr><th>Department</th><th>Students</th><th></th></tr>
+{% for d in depts %}<tr><td>{{ d.name }}</td><td>{{ d.n }}</td><td><div class="row" style="margin:0"><a class="btn light" href="/departments/{{ d.id }}">View</a><form method="post" action="/admin#department"><input type="hidden" name="do" value="del_dept"><input type="hidden" name="id" value="{{ d.id }}"><button class="light" onclick="return confirm('Delete this department?')">Delete</button></form></div></td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Classify Students</h3><form method="post" action="/admin#department"><input type="hidden" name="do" value="set_depts">
+<table><tr><th>Roll No</th><th>Name</th><th>Department</th></tr>
+{% for u in students %}<tr><td>{{ u.username }}</td><td>{{ u.name }}</td><td><select name="d_{{ u.username }}" aria-label="Department of {{ u.username }}"><option value="">Not assigned</option>{% for d in depts %}<option value="{{ d.id }}" {{ 'selected' if sdept.get(u.username)==d.id }}>{{ d.name }}</option>{% endfor %}</select></td></tr>{% endfor %}</table><br><button>Save Departments</button></form></div></div>
+<script>
+const tabs=document.querySelectorAll('.tabbtn');
+function showTab(t){document.querySelectorAll('.tabpane').forEach(p=>p.hidden=p.id!=='tab-'+t);tabs.forEach(b=>b.classList.toggle('light',b.dataset.t!==t));history.replaceState(null,'','#'+t)}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));showTab(['#staff','#department'].includes(location.hash)?location.hash.slice(1):'students');
+</script>{% endblock %}

@@ -1,0 +1,18 @@
+{# ASSIGNMENTS - staff create (max 4 per subject); reps verify submissions; students view own status #}
+{% extends "base.html" %}{% block body %}
+{% if session.role=='staff' %}<div class="card"><h3>Add Subject</h3>
+<form method="post" class="row"><input type="hidden" name="do" value="add_subject"><input name="name" placeholder="Subject name" required><button>Add Subject</button></form></div>{% endif %}
+{% if not subs %}<div class="card"><p>No subjects yet.</p></div>{% endif %}
+{% for b in subs %}<div class="card">
+<div class="row"><h3 style="margin:0;flex:1">{{ b.s.name }} <small>({{ b.rows|length }}/4 assignments)</small></h3>
+{% if session.role=='staff' %}<form method="post" onsubmit="return confirm('Delete this subject and its assignments?')"><input type="hidden" name="do" value="del_subject"><input type="hidden" name="id" value="{{ b.s.id }}"><button class="light">Delete subject</button></form>{% endif %}</div>
+{% if b.rows %}<table><tr><th>No.</th><th>Title</th><th>Due</th>{% if session.role=='student' %}<th>My status</th>{% endif %}{% if session.role!='student' or rep %}<th>Class submitted</th><th></th>{% endif %}</tr>
+{% for a in b.rows %}<tr><td>A{{ a.number }}</td><td>{{ a.title }}</td><td class="{{ 'low' if a.due_date < today }}">{{ a.due_date }}</td>
+{% if session.role=='student' %}<td>{{ 'Submitted' if mine.get(a.id) else 'Not submitted' }}</td>{% endif %}
+{% if session.role!='student' or rep %}<td>{{ a.done }} / {{ total }}</td><td class="row" style="border:0">
+<a class="btn light" href="/assignments/{{ a.id }}">{{ 'Mark submissions' if rep else 'View' }}</a>
+{% if session.role=='staff' %}<form method="post" onsubmit="return confirm('Delete?')"><input type="hidden" name="do" value="del_assignment"><input type="hidden" name="id" value="{{ a.id }}"><button class="light">Delete</button></form>{% endif %}</td>{% endif %}</tr>{% endfor %}</table>
+{% else %}<p>No assignments created yet.</p>{% endif %}
+{% if session.role=='staff' and b.rows|length < 4 %}<form method="post" class="row"><input type="hidden" name="do" value="add_assignment"><input type="hidden" name="subject_id" value="{{ b.s.id }}">
+<input name="title" placeholder="Assignment {{ b.rows|length + 1 }} title" required><input type="date" name="due" required><button>Create A{{ b.rows|length + 1 }}</button></form>{% endif %}
+</div>{% endfor %}{% endblock %}

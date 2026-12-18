@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block body %}
+<div class="auth">
+  <img class="auth-banner" src="{{ url_for('static', filename='logo.jpg') }}" alt="Make Your Attendance">
+  <section class="auth-form">
+    <h2>Sign in</h2><p class="sub">Welcome back, please login to continue</p>
+    <form method="post">
+      <div class="seg">
+        <input type="radio" id="r-student" name="role" value="student" checked><label for="r-student">Student</label>
+        <input type="radio" id="r-staff" name="role" value="staff"><label for="r-staff">Staff</label>
+        <input type="radio" id="r-admin" name="role" value="admin"><label for="r-admin">Admin</label>
+      </div>
+      <label class="lbl" for="u">ID / Roll Number</label>
+      <input id="u" name="username" autocomplete="username" required>
+      <label class="lbl" for="p">Password</label>
+      <div class="pw"><input id="p" name="password" type="password" autocomplete="current-password" required>
+        <button type="button" class="light eye">Show</button></div>
+      <button class="go">Login &rarr;</button>
+    </form>
+  </section>
+</div>{% endblock %}

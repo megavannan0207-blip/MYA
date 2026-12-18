@@ -1,0 +1,9 @@
+{# DEPARTMENTS - staff see the list; admin and staff view the students of one department. View only #}
+{% extends "base.html" %}{% block body %}
+{% if dept is none %}<div class="card"><h3>Departments</h3><table><tr><th>Department</th><th>Students</th><th></th></tr>
+{% for d in depts %}<tr><td>{{ d.name }}</td><td>{{ d.n }}</td><td><a class="btn light" href="/departments/{{ d.id }}">View</a></td></tr>{% endfor %}</table></div>
+{% else %}<div class="card"><h3>{{ dept }} <span class="chip">{{ students|length }}</span></h3>
+{% if students %}<table><tr><th>Roll No</th><th>Name</th><th>Representative</th></tr>
+{% for s in students %}<tr><td>{{ s.username }}</td><td>{{ s.name }}</td><td>{{ 'Yes' if s.is_rep else '' }}</td></tr>{% endfor %}</table>
+{% else %}<p>No students in this department.</p>{% endif %}<br>
+<a class="btn light" href="{{ '/admin#department' if session.role=='admin' else '/departments' }}">Back</a></div>{% endif %}{% endblock %}

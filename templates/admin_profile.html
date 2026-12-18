@@ -1,0 +1,7 @@
+{# ADMIN: edit a student's or staff member's profile #}
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>Edit profile: {{ u.username }} ({{ u.role|capitalize }})</h3>
+<form method="post" class="pf-form">
+<label>Name<input name="name" value="{{ u.name }}" required></label>
+{% for key,label,val,typ in fields %}<label>{{ label }}<input type="{{ typ }}" name="{{ key }}" value="{{ val }}"></label>{% endfor %}
+<div class="row"><button>Save Profile</button><a class="btn light" href="/admin#{{ 'students' if u.role=='student' else 'staff' }}">Back</a></div></form></div>{% endblock %}

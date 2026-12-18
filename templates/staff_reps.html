@@ -1,0 +1,14 @@
+{# STAFF: choose class representatives, department by department (each one handles only their own department) #}
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>Class Representatives</h3><p>Choose a department and tick its representative. A representative handles only the students of that department.</p></div>
+<div class="tabs" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">{% for g in groups %}<button type="button" class="tabbtn" data-t="{{ g.id }}">{{ g.name }} <span class="chip">{{ g.students|length }}</span></button>{% endfor %}</div>
+<form method="post">{% for g in groups %}<div class="tabpane card" id="tab-{{ g.id }}"><h3>{{ g.name }}</h3>
+{% if g.students %}<table><tr><th>Roll No</th><th>Name</th><th>Representative</th></tr>
+{% for s in g.students %}<tr><td>{{ s.username }}</td><td>{{ s.name }}</td><td><input type="checkbox" name="rep" value="{{ s.username }}" {{ 'checked' if s.is_rep }}></td></tr>{% endfor %}</table>
+{% else %}<p>No students in this department.</p>{% endif %}</div>{% endfor %}<button>Save</button></form>
+<script>
+const tabs=document.querySelectorAll('.tabbtn');
+function showTab(t){document.querySelectorAll('.tabpane').forEach(p=>p.hidden=p.id!=='tab-'+t);tabs.forEach(b=>b.classList.toggle('light',b.dataset.t!==t));history.replaceState(null,'','#'+t)}
+tabs.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
+const first=[...tabs].find(b=>'#'+b.dataset.t===location.hash)||tabs[0]; if(first) showTab(first.dataset.t);
+</script>{% endblock %}
